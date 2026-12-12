@@ -1,0 +1,12 @@
+
+{
+  "name": "Auri's Workshop",
+  "short_name": "Auri",
+  "description": "Kyle's personal AI headquarters",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1020",
+  "theme_color": "#15152b"
+}
