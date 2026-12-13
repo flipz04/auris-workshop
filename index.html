@@ -1,179 +1,178 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1020">
-  <meta name="description" content="Auri's Workshop - Your personal AI headquarters">
-
-  <title>Auri's Workshop</title>
-
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auri's Workshop</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg">
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#090d18;
+color:white;
+font:14px system-ui;
+color-scheme:dark;
+overflow:hidden
+}
+.shell{
+height:100dvh;
+display:grid;
+grid-template-rows:auto minmax(0,1fr) auto;
+gap:8px;
+padding:8px
+}
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:8px
+}
+#clock{
+font-size:22px;
+font-weight:bold
+}
+main{
+display:grid;
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:8px;
+min-height:0
+}
+.widget{
+background:linear-gradient(145deg,#222940,#141b2b);
+border:1px solid #35405c;
+border-radius:16px;
+padding:10px;
+display:flex;
+flex-direction:column;
+justify-content:space-between;
+align-items:center;
+gap:6px;
+min-width:0
+}
+.auri{
+background:linear-gradient(145deg,#382650,#171b30)
+}
+.auri img{
+width:48px;
+height:48px
+}
+h2{
+font-size:14px;
+margin:0
+}
+small{color:#aab6cf}
+.talk{
+background:linear-gradient(135deg,#9333ea,#2563eb);
+padding:10px;
+border-radius:12px;
+color:white;
+text-decoration:none;
+font-weight:bold;
+text-align:center;
+width:100%
+}
+button{
+background:#26324a;
+color:white;
+border:1px solid #45516c;
+border-radius:10px;
+padding:8px;
+font:inherit
+}
+button:disabled,input:disabled{
+opacity:.5
+}
+.controls{
+display:flex;
+gap:6px;
+width:100%
+}
+.controls button{flex:1}
+.spotify h2{color:#1ed760}
+.lifx h2{color:#fbbf24}
+.symbol{font-size:30px}
+input{
+width:100%;
+accent-color:#fbbf24
+}
+footer{
+background:#141b2b;
+border:1px solid #35405c;
+border-radius:12px;
+padding:8px;
+display:flex;
+justify-content:space-between;
+font-size:11px
+}
+@media(orientation:portrait){
+main{
+grid-template-columns:repeat(2,minmax(0,1fr))
+}
+.auri{grid-column:1/-1}
+}
+@media(max-height:400px) and (orientation:landscape){
+.widget{padding:6px;gap:3px}
+.auri img{width:32px;height:32px}
+.symbol{font-size:22px}
+.talk{padding:6px}
+}
+</style>
 </head>
-
 <body>
-
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-icon">✦</span>
-      <div>
-        <h2>Auri's Workshop</h2>
-        <p>Your personal AI headquarters</p>
-      </div>
-    </div>
-
-    <button class="settings-button" aria-label="Settings" disabled>⚙</button>
-  </header>
-
-  <main class="dashboard">
-
-    <section class="welcome-card">
-
-      <div class="auri-portrait">
-        <img src="./icon.svg" alt="Auri's purple and blue emblem">
-      </div>
-
-      <div class="welcome-content">
-        <span class="eyebrow">YOUR WORKSHOP</span>
-
-        <h1>Welcome home, Kyle.</h1>
-
-        <p>
-          Your ideas, conversations and everyday tools,
-          all in one place.
-        </p>
-
-        <a class="talk-button" href="https://chatgpt.com/">
-          <span>🎙</span>
-          Talk to Auri
-          <span class="soundwave">▂▅▇▅▂</span>
-        </a>
-
-        <small>Open ChatGPT and select Voice.</small>
-      </div>
-
-    </section>
-
-    <section class="section">
-
-      <div class="section-heading">
-        <h2>Your AI team</h2>
-        <span>Always within reach</span>
-      </div>
-
-      <div class="feature-grid">
-
-        <a class="feature-card" href="https://chatgpt.com/">
-          <span class="feature-icon purple">✧</span>
-          <h3>Auri</h3>
-          <p>Chat and voice</p>
-        </a>
-
-        <a class="feature-card" href="https://chatgpt.com/codex">
-          <span class="feature-icon blue">⌘</span>
-          <h3>Patchy</h3>
-          <p>Coding and development</p>
-        </a>
-
-        <a class="feature-card" href="https://chatgpt.com/">
-          <span class="feature-icon violet">▤</span>
-          <h3>Conversations</h3>
-          <p>Your AI workspace</p>
-        </a>
-
-        <a class="feature-card" href="#memory">
-          <span class="feature-icon lavender">▱</span>
-          <h3>Memory</h3>
-          <p>Workshop memory</p>
-        </a>
-
-      </div>
-    </section>
-
-    <section class="section">
-
-      <div class="section-heading">
-        <h2>Everyday controls</h2>
-        <span>Coming together</span>
-      </div>
-
-      <div class="control-panel">
-
-        <div class="control-row">
-          <span class="control-icon">♫</span>
-          <div>
-            <h3>Spotify</h3>
-            <p>Music and playback</p>
-          </div>
-          <span class="status">Planned</span>
-        </div>
-
-        <div class="control-row">
-          <span class="control-icon">💡</span>
-          <div>
-            <h3>LIFX Lighting</h3>
-            <p>Power and brightness</p>
-          </div>
-          <span class="status">Planned</span>
-        </div>
-
-        <div class="control-row">
-          <span class="control-icon">⏰</span>
-          <div>
-            <h3>Alarms and reminders</h3>
-            <p>Manage your day</p>
-          </div>
-          <span class="status">Planned</span>
-        </div>
-
-      </div>
-    </section>
-
-    <section class="section" id="memory">
-
-      <div class="section-heading">
-        <h2>Workshop Memory</h2>
-        <span>Coming soon</span>
-      </div>
-
-      <div class="control-panel">
-        <div class="control-row">
-          <span class="control-icon">▱</span>
-          <div>
-            <h3>Your saved context</h3>
-            <p>Memory integration has not been connected yet.</p>
-          </div>
-        </div>
-      </div>
-
-    </section>
-
-    <footer>
-      <span>✦</span> Auri's Workshop
-      <p>Built for Kyle.</p>
-    </footer>
-
-  </main>
-
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', async () => {
-        try {
-          await navigator.serviceWorker.register(
-            './service-worker.js',
-            { scope: './' }
-          );
-        } catch (error) {
-          console.error(
-            'Service worker registration failed:',
-            error
-          );
-        }
-      });
-    }
-  </script>
-
+<div class="shell">
+<header>
+<strong>Auri's Workshop</strong>
+<small>Weather unavailable</small>
+<span id="clock"></span>
+</header>
+<main>
+<section class="widget auri">
+<h2>AURI</h2>
+<img src="./icon.svg" alt="Auri">
+<strong>Welcome home, Kyle.</strong>
+<a class="talk" href="https://chatgpt.com/">
+Talk to Auri
+</a>
+</section>
+<section class="widget spotify">
+<h2>SPOTIFY</h2>
+<div class="symbol">♫</div>
+<strong>Not connected</strong>
+<div class="controls">
+<button disabled>⏮</button>
+<button disabled>▶</button>
+<button disabled>⏭</button>
+</div>
+</section>
+<section class="widget lifx">
+<h2>LIFX LIGHTING</h2>
+<div class="symbol">💡</div>
+<small>Not connected</small>
+<button disabled>⏻ Power</button>
+<small>Brightness</small>
+<input type="range" min="0" max="100" aria-label="Brightness" disabled>
+</section>
+</main>
+<footer>
+<strong>Notifications</strong>
+<small>Not connected</small>
+</footer>
+</div>
+<script>
+function updateClock(){
+document.getElementById('clock').textContent=
+new Date().toLocaleTimeString([],{
+hour:'numeric',
+minute:'2-digit'
+});
+}
+updateClock();
+setInterval(updateClock,1000);
+if('serviceWorker' in navigator){
+navigator.serviceWorker.register('./service-worker.js').catch(console.error);
+}
+</script>
 </body>
 </html>
