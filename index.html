@@ -17,7 +17,9 @@ h2{font-size:10px;margin:0}
 .dashboard{display:grid;grid-template-columns:1fr 1.3fr 1.2fr 1.25fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:6px;min-height:0}
 .panel{min-width:0;min-height:0;overflow:auto;background:linear-gradient(145deg,#152239,#0b1223);border:1px solid #284160;border-radius:12px;padding:7px;display:flex;flex-direction:column;gap:5px}
 .auri{grid-column:1;grid-row:1/span 3;text-align:center;align-items:center;background:radial-gradient(ellipse,#392755,#0c1325)}
-.portrait{width:100%;flex:1;min-height:0;object-fit:cover;border-radius:10px}
+.portrait-box{position:relative;width:100%;flex:1;min-height:0;overflow:hidden;border-radius:10px}
+.portrait{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block}
+.portrait-edit{position:absolute;right:5px;bottom:5px;background:#101827cc}
 .spotify{grid-column:2;grid-row:1/span 2}
 .lifx{grid-column:3;grid-row:1/span 2}
 .reddit{grid-column:4;grid-row:1/span 2}
@@ -52,14 +54,13 @@ dialog::backdrop{background:#02050bbb}
 .day{text-align:center;font-size:9px}
 .up{color:#51e49a}
 .down{color:#ff737d}
-.volume{display:flex;align-items:center;gap:5px}
 [hidden]{display:none!important}
 @media(orientation:portrait){
 .shell{height:auto;min-height:100dvh}
 .dashboard{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(150px,auto)}
 .dashboard>.panel{grid-column:auto;grid-row:auto}
 .dashboard>.auri{grid-row:span 2}
-.portrait{max-height:340px}
+.portrait-box{min-height:220px;max-height:340px}
 .dashboard>.reddit{grid-column:1/-1;height:280px}
 }
 @media(orientation:landscape) and (max-height:420px){
@@ -79,7 +80,7 @@ button,.action{padding:3px}
 <div>
 <span class="clock" id="clock"></span>
 <small id="date"></small>
-<button onclick="document.getElementById('notices').showModal()">🔔</button>
+<button onclick="$('notices').showModal()">🔔</button>
 <button onclick="full()">⛶</button>
 </div>
 </header>
@@ -87,16 +88,19 @@ button,.action{padding:3px}
 
 <section class="panel auri">
 <h2>YOUR ASSISTANT</h2>
-<img id="portrait" class="portrait" src="./icon.svg" alt="Auri" onclick="nextPortrait()">
-<strong>AURI</strong>
+<div class="portrait-box">
+<img id="portrait" class="portrait" src="./icon.svg" alt="Auri" onclick="$('portraitInput').click()">
+<button class="portrait-edit" onclick="$('portraitInput').click()">📷</button>
+</div>
+<input id="portraitInput" type="file" accept="image/*" hidden onchange="savePortrait(this)">
 <a class="action talk" href="https://chatgpt.com/">Talk to Auri</a>
-<small>Tap portrait to change</small>
+<small id="portraitStatus">Tap picture to change</small>
 </section>
 
 <section class="panel spotify">
 <div class="controls">
 <h2 style="color:#1ed760">SPOTIFY</h2>
-<button onclick="document.getElementById('spotifySettings').showModal()">⚙</button>
+<button onclick="$('spotifySettings').showModal()">⚙</button>
 </div>
 <div class="track-row">
 <img id="album" class="album" alt="" hidden>
@@ -116,11 +120,6 @@ button,.action{padding:3px}
 <button id="play" disabled onclick="spotifyCommand(playing?'pause':'play')">▶</button>
 <button id="next" disabled onclick="spotifyCommand('next','POST')">⏭</button>
 <button id="repeat" disabled onclick="changeRepeat()">🔁</button>
-</div>
-<div class="volume">
-<small>VOL</small>
-<input id="volume" type="range" min="0" max="100" value="50" disabled onchange="spotifyCommand('volume?volume_percent='+this.value)">
-<small id="volumeLabel">--</small>
 </div>
 <select id="spotifyDevices" disabled onchange="transferPlayback(this.value)">
 <option value="">Playback device</option>
@@ -183,7 +182,7 @@ button,.action{padding:3px}
 <section class="panel extras">
 <div class="controls">
 <h2>SPORTS</h2>
-<button onclick="document.getElementById('sportsDialog').showModal()">More</button>
+<button onclick="$('sportsDialog').showModal()">More</button>
 </div>
 <strong id="cowboys">Dallas Cowboys</strong>
 <small id="cowboysStatus">Loading schedule...</small>
@@ -202,17 +201,16 @@ button,.action{padding:3px}
 </div>
 <div class="feed" id="feed">Loading...</div>
 </section>
-
 </main>
 </div>
 
 <dialog id="spotifySettings">
 <h2>SPOTIFY SETTINGS</h2>
 <p id="spotifyMessage">Connect your Spotify account.</p>
-<p>Playback controls require Spotify Premium. Device capabilities may vary.</p>
+<p>Playback controls require Spotify Premium.</p>
 <button onclick="connectSpotify()">Connect</button>
 <button onclick="disconnectSpotify()">Disconnect</button>
-<button onclick="document.getElementById('spotifySettings').close()">Close</button>
+<button onclick="$('spotifySettings').close()">Close</button>
 </dialog>
 
 <dialog id="settings">
@@ -222,7 +220,7 @@ button,.action{padding:3px}
 <p>
 <button id="save" onclick="connect()">Connect</button>
 <button onclick="disconnect()">Disconnect</button>
-<button onclick="document.getElementById('settings').close()">Close</button>
+<button onclick="$('settings').close()">Close</button>
 </p>
 <small id="message"></small>
 <p><select id="devices" hidden onchange="choose()"></select></p>
@@ -232,14 +230,14 @@ button,.action{padding:3px}
 <h2>DALLAS COWBOYS</h2>
 <div id="sportsDetails">Loading...</div>
 <p><a class="action" href="https://www.espn.com/nfl/team/_/name/dal">Open ESPN</a></p>
-<button onclick="document.getElementById('sportsDialog').close()">Close</button>
+<button onclick="$('sportsDialog').close()">Close</button>
 </dialog>
 
 <dialog id="notices">
 <h2>NOTIFICATIONS</h2>
 <p id="noticeText">Welcome to Auri's Workshop.</p>
-<button onclick="document.getElementById('noticeText').textContent='No notifications.'">Clear all</button>
-<button onclick="document.getElementById('notices').close()">Close</button>
+<button onclick="$('noticeText').textContent='No notifications.'">Clear all</button>
+<button onclick="$('notices').close()">Close</button>
 </dialog>
 
 <script>
@@ -262,6 +260,39 @@ await document.documentElement.requestFullscreen();
 }
 }catch(e){
 $('noticeText').textContent='Fullscreen unavailable';
+}
+}
+
+try{
+const saved=localStorage.getItem('auri-custom-portrait');
+if(saved)$('portrait').src=saved;
+}catch(e){}
+
+async function savePortrait(input){
+const file=input.files?.[0];
+if(!file)return;
+const url=URL.createObjectURL(file);
+try{
+const img=new Image();
+await new Promise((resolve,reject)=>{
+img.onload=resolve;
+img.onerror=reject;
+img.src=url;
+});
+const scale=Math.min(1,800/Math.max(img.width,img.height));
+const canvas=document.createElement('canvas');
+canvas.width=Math.max(1,Math.round(img.width*scale));
+canvas.height=Math.max(1,Math.round(img.height*scale));
+canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+const data=canvas.toDataURL('image/jpeg',0.85);
+$('portrait').src=data;
+localStorage.setItem('auri-custom-portrait',data);
+$('portraitStatus').textContent='Portrait saved';
+}catch(e){
+$('portraitStatus').textContent='Unable to save picture';
+}finally{
+URL.revokeObjectURL(url);
+input.value='';
 }
 }
 
@@ -411,7 +442,7 @@ return raw?JSON.parse(raw):null;
 }
 
 function enableSpotify(v){
-for(const id of ['previous','play','next','shuffle','repeat','seek','volume'])$(id).disabled=!v;
+for(const id of ['previous','play','next','shuffle','repeat','seek'])$(id).disabled=!v;
 }
 
 function spotifyConnected(v){
@@ -470,10 +501,6 @@ $('repeat').classList.toggle('active',repeating!=='off');
 $('repeat').textContent=repeating==='track'?'🔂':'🔁';
 const allowed=Boolean(data.device?.is_active&&!data.device?.is_restricted);
 enableSpotify(allowed);
-const volume=data.device?.volume_percent;
-$('volume').disabled=!allowed||data.device?.supports_volume===false||volume==null;
-if(volume!=null&&document.activeElement!==$('volume'))$('volume').value=volume;
-$('volumeLabel').textContent=volume==null?'--':volume+'%';
 $('seek').disabled=!allowed||!durationMs||Boolean(data.actions?.disallows?.seeking);
 renderProgress();
 }catch(e){
@@ -563,7 +590,6 @@ $('track').textContent='Music command';
 $('artist').textContent='Not connected';
 $('album').hidden=true;
 $('play').textContent='▶';
-$('volumeLabel').textContent='--';
 $('spotifyDevices').disabled=true;
 $('spotifyMessage').textContent='Disconnected locally.';
 enableSpotify(false);
@@ -770,32 +796,6 @@ render();
 
 poll();
 setInterval(poll,30000);
-
-let portraits=[],pi=-1;
-
-function nextPortrait(){
-if(!portraits.length)return;
-pi=(pi+1)%portraits.length;
-$('portrait').src=portraits[pi];
-try{localStorage.setItem('auri-portrait',portraits[pi])}catch(e){}
-}
-
-Promise.all(
-Array.from({length:10},(_,i)=>new Promise(resolve=>{
-const src='./portraits/auri-'+(i+1)+'.webp';
-const img=new Image();
-img.onload=()=>resolve(src);
-img.onerror=()=>resolve(null);
-img.src=src;
-}))
-).then(a=>{
-portraits=a.filter(Boolean);
-let saved='';
-try{saved=localStorage.getItem('auri-portrait')||''}catch(e){}
-const found=portraits.indexOf(saved);
-pi=(found>=0?found:Math.floor(Math.random()*portraits.length))-1;
-nextPortrait();
-});
 
 function weatherName(code){
 return code===0?'Clear':
