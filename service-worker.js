@@ -1,72 +1,73 @@
+const PREFIX = `auri-workshop:${self.registration.scope}:`;
+const CACHE = `${PREFIX}v2`;
 
-const CACHE_NAME = "auris-workshop-v1";
+const FILES = [
+  './',
+  './index.html',
+  './styles.css',
+  './manifest.json',
+  './icon.svg'
+].map(path => new URL(path, self.registration.scope).href);
 
-const APP_FILES = [
-  "./",
-  "./index.html",
-  "./styles.css",
-  "./manifest.json",
-  "./icon.svg"
-];
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
 
-self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_FILES))
-      .then(() => self.skipWaiting())
-  );
+    await cache.addAll(FILES.map(url =>
+      new Request(url, { cache: 'reload' })
+    ));
+
+    await self.skipWaiting();
+  })());
 });
 
-self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys =>
-        Promise.all(
-          keys
-            .filter(key => key !== CACHE_NAME)
-            .map(key => caches.delete(key))
-        )
-      )
-      .then(() => self.clients.claim())
-  );
-});
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
 
-self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
-
-  const url = new URL(event.request.url);
-
-  if (url.origin !== self.location.origin) return;
-
-  if (event.request.mode === "navigate") {
-    event.respondWith(
-      fetch(event.request)
-        .then(response => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME)
-            .then(cache => cache.put("./index.html", copy));
-          return response;
-        })
-        .catch(async () => {
-          return await caches.match("./index.html");
-        })
+    await Promise.all(
+      keys.filter(key =>
+        key.startsWith(PREFIX) && key !== CACHE
+      ).map(key => caches.delete(key))
     );
-    return;
-  }
 
-  event.respondWith(
-    caches.match(event.request)
-      .then(cached => {
-        if (cached) return cached;
+    await self.clients.claim();
+  })());
+});
 
-        return fetch(event.request).then(response => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME)
-              .then(cache => cache.put(event.request, copy));
-          }
-          return response;
-        });
-      })
-  );
+self.addEventListener('fetch', event => {
+  const request = event.request;
+
+  if (request.method !== 'GET' ||
+      !FILES.includes(request.url)) return;
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+
+    try {
+      const response = await fetch(request);
+
+      if (response.ok) {
+        try {
+          await cache.put(request, response.clone());
+        } catch (error) {
+          console.warn('Workshop cache:', error);
+        }
+      }
+
+      return response;
+
+    } catch (error) {
+      const cached = await cache.match(request);
+
+      if (cached) return cached;
+
+      return new Response('Workshop is offline.', {
+        status: 503,
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8'
+        }
+      });
+    }
+  })());
 });
