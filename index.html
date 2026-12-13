@@ -33,6 +33,15 @@ dialog::backdrop{background:#02050bbb}
 .launch{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .talk{width:100%;background:#6545c5}
 .clock{font-size:24px}
+.track-row{display:flex;align-items:center;gap:7px;min-width:0}
+.album{width:40px;height:40px;border-radius:7px;object-fit:cover}
+.track-info{min-width:0;flex:1}
+.track-info strong,.track-info small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.progress{height:4px;background:#293e58;border-radius:4px;overflow:hidden}
+.progress div{height:100%;width:0;background:#1ed760}
+.spotify-controls button{flex:1}
+.spotify-connect{background:#176b3c;border-color:#1ed760}
+[hidden]{display:none!important}
 @media(orientation:portrait){
 .shell{height:auto;min-height:100dvh}
 .dashboard{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(140px,auto)}
@@ -43,6 +52,7 @@ dialog::backdrop{background:#02050bbb}
 @media(orientation:landscape) and (max-height:420px){
 .panel{padding:5px;gap:3px}
 button,.action{padding:4px}
+.album{width:28px;height:28px}
 }
 </style>
 </head>
@@ -71,14 +81,24 @@ button,.action{padding:4px}
 </section>
 
 <section class="panel">
-<h2 style="color:#1ed760">SPOTIFY</h2>
-<strong>Music command</strong>
-<div class="controls">
-<button disabled>⏮</button>
-<button disabled>▶</button>
-<button disabled>⏭</button>
+<h2 style="color:#1ed760">SPOTIFY
+<button style="float:right;padding:2px 5px" onclick="spotifySettings.showModal()">⚙</button>
+</h2>
+<div class="track-row">
+<img id="album" class="album" alt="" hidden>
+<div class="track-info">
+<strong id="track">Music command</strong>
+<small id="artist">Not connected</small>
 </div>
-<a class="action" href="https://open.spotify.com/">Open Spotify</a>
+</div>
+<div class="progress"><div id="songProgress"></div></div>
+<div class="controls spotify-controls">
+<button id="previous" disabled onclick="spotifyCommand('previous')">⏮</button>
+<button id="play" disabled onclick="spotifyCommand(playing?'pause':'play')">▶</button>
+<button id="next" disabled onclick="spotifyCommand('next')">⏭</button>
+</div>
+<button id="spotifyConnect" class="spotify-connect" onclick="connectSpotify()">Connect Spotify</button>
+<a id="spotifyOpen" class="action" href="https://open.spotify.com/" hidden>Open Spotify</a>
 </section>
 
 <section class="panel">
@@ -131,9 +151,17 @@ button,.action{padding:4px}
 <div class="feed" id="feed">Loading...</div>
 <button onclick="loadReddit()">Refresh feed ↻</button>
 </section>
-
 </main>
 </div>
+
+<dialog id="spotifySettings">
+<h2>SPOTIFY SETTINGS</h2>
+<p id="spotifyMessage">Connect your Spotify account.</p>
+<p>Playback controls require Spotify Premium and an active playback device.</p>
+<button onclick="connectSpotify()">Connect</button>
+<button onclick="disconnectSpotify()">Disconnect</button>
+<button onclick="spotifySettings.close()">Close</button>
+</dialog>
 
 <dialog id="settings">
 <h2>CONNECT LIFX</h2>
@@ -150,14 +178,16 @@ button,.action{padding:4px}
 
 <dialog id="notices">
 <h2>NOTIFICATIONS</h2>
-<p id="noticeText">Welcome to Auri’s Workshop.</p>
+<p id="noticeText">Welcome to Auri's Workshop.</p>
 <button onclick="document.getElementById('noticeText').textContent='No notifications.'">Clear all</button>
 <button onclick="notices.close()">Close</button>
 </dialog>
 
 <script>
 const $=id=>document.getElementById(id);
-const settings=$('settings'),notices=$('notices');
+const settings=$('settings');
+const notices=$('notices');
+const spotifySettings=$('spotifySettings');
 
 function clock(){
 const d=new Date();
@@ -178,6 +208,234 @@ await document.documentElement.requestFullscreen();
 $('noticeText').textContent='Fullscreen unavailable';
 }
 }
+
+const SPOTIFY_CLIENT='48f76dab5f5e4a60ad8b2c22291852bb';
+const SPOTIFY_REDIRECT='https://flipz04.github.io/auris-workshop/';
+const SPOTIFY_SCOPES='user-read-playback-state user-modify-playback-state user-read-currently-playing';
+
+let spotifyAuth=null;
+let playing=false;
+let spotifyBusy=false;
+let refreshPromise=null;
+let progressMs=0;
+let durationMs=0;
+
+try{
+spotifyAuth=JSON.parse(localStorage.getItem('auri-spotify-auth')||'null');
+}catch(e){}
+
+function randomString(){
+const bytes=crypto.getRandomValues(new Uint8Array(48));
+return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+function base64url(bytes){
+return btoa(String.fromCharCode(...bytes))
+.replace(/\+/g,'-')
+.replace(/\//g,'_')
+.replace(/=+$/,'');
+}
+
+async function connectSpotify(){
+try{
+const verifier=randomString();
+const state=randomString();
+const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
+sessionStorage.setItem('auri-spotify-verifier',verifier);
+sessionStorage.setItem('auri-spotify-state',state);
+const params=new URLSearchParams({
+client_id:SPOTIFY_CLIENT,
+response_type:'code',
+redirect_uri:SPOTIFY_REDIRECT,
+scope:SPOTIFY_SCOPES,
+code_challenge_method:'S256',
+code_challenge:base64url(new Uint8Array(digest)),
+state
+});
+location.href='https://accounts.spotify.com/authorize?'+params;
+}catch(e){
+$('artist').textContent=e.message;
+}
+}
+
+function saveSpotifyAuth(data){
+spotifyAuth={
+access_token:data.access_token,
+refresh_token:data.refresh_token||spotifyAuth?.refresh_token,
+expires_at:Date.now()+Number(data.expires_in)*1000
+};
+localStorage.setItem('auri-spotify-auth',JSON.stringify(spotifyAuth));
+}
+
+async function tokenRequest(params){
+const r=await fetch('https://accounts.spotify.com/api/token',{
+method:'POST',
+headers:{'Content-Type':'application/x-www-form-urlencoded'},
+body:new URLSearchParams(params)
+});
+const data=await r.json();
+if(!r.ok)throw Error(data.error_description||data.error||'Spotify authorization failed');
+return data;
+}
+
+async function handleSpotifyCallback(){
+const params=new URLSearchParams(location.search);
+if(!params.has('code')&&!params.has('error'))return;
+try{
+if(params.has('error'))throw Error(params.get('error'));
+const verifier=sessionStorage.getItem('auri-spotify-verifier');
+const state=sessionStorage.getItem('auri-spotify-state');
+if(!verifier||!state||params.get('state')!==state){
+throw Error('Authorization expired. Connect again.');
+}
+const data=await tokenRequest({
+client_id:SPOTIFY_CLIENT,
+grant_type:'authorization_code',
+code:params.get('code'),
+redirect_uri:SPOTIFY_REDIRECT,
+code_verifier:verifier
+});
+saveSpotifyAuth(data);
+$('spotifyMessage').textContent='Spotify connected.';
+}catch(e){
+$('artist').textContent=e.message;
+$('spotifyMessage').textContent=e.message;
+}finally{
+sessionStorage.removeItem('auri-spotify-verifier');
+sessionStorage.removeItem('auri-spotify-state');
+history.replaceState({},'',SPOTIFY_REDIRECT);
+}
+}
+
+async function getSpotifyToken(force=false){
+if(!spotifyAuth)throw Error('Connect Spotify first');
+if(!force&&Date.now()<spotifyAuth.expires_at-60000){
+return spotifyAuth.access_token;
+}
+if(!spotifyAuth.refresh_token)throw Error('Reconnect Spotify');
+if(!refreshPromise){
+refreshPromise=(async()=>{
+const data=await tokenRequest({
+client_id:SPOTIFY_CLIENT,
+grant_type:'refresh_token',
+refresh_token:spotifyAuth.refresh_token
+});
+saveSpotifyAuth(data);
+return spotifyAuth.access_token;
+})().finally(()=>refreshPromise=null);
+}
+return refreshPromise;
+}
+
+async function spotifyApi(path,method='GET',retry=true){
+const access=await getSpotifyToken();
+const r=await fetch('https://api.spotify.com/v1'+path,{
+method,
+headers:{Authorization:'Bearer '+access},
+cache:'no-store'
+});
+if(r.status===401&&retry){
+await getSpotifyToken(true);
+return spotifyApi(path,method,false);
+}
+if(r.status===204)return null;
+if(r.status===429)throw Error('Spotify rate limited');
+if(r.status===403)throw Error('Playback permission denied or Premium required');
+if(r.status===404)throw Error('Open Spotify and start playing music');
+if(!r.ok)throw Error('Spotify HTTP '+r.status);
+return r.json();
+}
+
+function enableSpotify(v){
+for(const id of ['previous','play','next'])$(id).disabled=!v;
+}
+
+function spotifyConnected(v){
+$('spotifyConnect').hidden=v;
+$('spotifyOpen').hidden=!v;
+}
+
+async function updateSpotify(){
+if(!spotifyAuth||spotifyBusy)return;
+spotifyBusy=true;
+try{
+const data=await spotifyApi('/me/player');
+spotifyConnected(true);
+$('spotifyMessage').textContent='Spotify connected.';
+if(!data){
+$('track').textContent='No active playback';
+$('artist').textContent='Open Spotify and play music';
+$('album').hidden=true;
+playing=false;
+progressMs=0;
+durationMs=0;
+enableSpotify(false);
+return;
+}
+playing=Boolean(data.is_playing);
+const item=data.item;
+$('track').textContent=item?.name||'Spotify';
+$('artist').textContent=item?.artists?.map(a=>a.name).join(', ')||item?.show?.name||data.device?.name||'Connected';
+const art=item?.album?.images?.[0]?.url||item?.images?.[0]?.url;
+if(art){
+$('album').src=art;
+$('album').hidden=false;
+}else{
+$('album').hidden=true;
+}
+progressMs=data.progress_ms||0;
+durationMs=item?.duration_ms||0;
+$('play').textContent=playing?'Ⅱ':'▶';
+enableSpotify(Boolean(data.device?.is_active&&!data.device?.is_restricted));
+}catch(e){
+$('artist').textContent=e.message;
+$('spotifyMessage').textContent=e.message;
+enableSpotify(false);
+$('spotifyConnect').hidden=false;
+}finally{
+spotifyBusy=false;
+}
+}
+
+async function spotifyCommand(command){
+if(spotifyBusy)return;
+spotifyBusy=true;
+enableSpotify(false);
+try{
+const method=['previous','next'].includes(command)?'POST':'PUT';
+await spotifyApi('/me/player/'+command,method);
+}catch(e){
+$('artist').textContent=e.message;
+}finally{
+spotifyBusy=false;
+setTimeout(updateSpotify,700);
+}
+}
+
+function disconnectSpotify(){
+spotifyAuth=null;
+localStorage.removeItem('auri-spotify-auth');
+playing=false;
+progressMs=0;
+durationMs=0;
+$('track').textContent='Music command';
+$('artist').textContent='Not connected';
+$('album').hidden=true;
+$('play').textContent='▶';
+$('spotifyMessage').textContent='Disconnected locally.';
+enableSpotify(false);
+spotifyConnected(false);
+}
+
+setInterval(()=>{
+if(playing)progressMs=Math.min(durationMs,progressMs+1000);
+$('songProgress').style.width=(durationMs?100*progressMs/durationMs:0)+'%';
+},1000);
+
+handleSpotifyCallback().then(updateSpotify);
+setInterval(()=>{
+if(!document.hidden)updateSpotify();
+},10000);
 
 let token='',selected='',lights=[],lightOn=false,busy=false;
 
