@@ -9,50 +9,63 @@
 <link rel="icon" href="./icon.svg">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#172944,#050812 75%);color:#eef6ff;font:13px system-ui,sans-serif;color-scheme:dark}
-.shell{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);padding:8px;gap:8px}
+body{margin:0;background:radial-gradient(ellipse at top,#172944,#050812 75%);color:#eef6ff;font:12px system-ui,sans-serif;color-scheme:dark}
+.shell{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);padding:6px;gap:6px}
 header,.controls,.market{display:flex;align-items:center;justify-content:space-between;gap:5px}
-.brand,h2{color:#38d9ff;letter-spacing:1.5px}
+.brand,h2{color:#38d9ff;letter-spacing:1px}
 h2{font-size:10px;margin:0}
-.dashboard{display:grid;grid-template-columns:1.15fr 1fr 1fr 1.4fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:8px;min-height:0}
-.panel{min-width:0;min-height:0;overflow:hidden;background:linear-gradient(145deg,#152239,#0b1223);border:1px solid #284160;border-radius:13px;padding:9px;display:flex;flex-direction:column;justify-content:space-between;gap:5px}
-.auri{grid-row:span 3;text-align:center;align-items:center;background:radial-gradient(ellipse,#392755,#0c1325)}
-.portrait{width:100%;flex:1;min-height:0;object-fit:cover;border-radius:12px}
-.reddit{grid-column:4;grid-row:1/span 3}
+.dashboard{display:grid;grid-template-columns:1fr 1.3fr 1.2fr 1.25fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:6px;min-height:0}
+.panel{min-width:0;min-height:0;overflow:auto;background:linear-gradient(145deg,#152239,#0b1223);border:1px solid #284160;border-radius:12px;padding:7px;display:flex;flex-direction:column;gap:5px}
+.auri{grid-column:1;grid-row:1/span 3;text-align:center;align-items:center;background:radial-gradient(ellipse,#392755,#0c1325)}
+.portrait{width:100%;flex:1;min-height:0;object-fit:cover;border-radius:10px}
+.spotify{grid-column:2;grid-row:1/span 2}
+.lifx{grid-column:3;grid-row:1/span 2}
+.reddit{grid-column:4;grid-row:1/span 2}
+.weather{grid-column:2;grid-row:3}
+.crypto{grid-column:3;grid-row:3}
+.extras{grid-column:4;grid-row:3}
 .feed{overflow:auto;flex:1;min-height:0}
-.post{display:block;padding:8px 0;border-bottom:1px solid #293e58;color:inherit;text-decoration:none}
-button,.action,select,input[type=password]{font:inherit;border:1px solid #385172;border-radius:9px;background:#192941;color:inherit;padding:7px;text-decoration:none;text-align:center}
-button:disabled,input:disabled{opacity:.4}
-small{color:#8294b2}
-.orb{width:26px;height:26px;border-radius:50%;margin:auto;background:#28364b}
-input[type=range]{width:100%;min-width:0}
-input[type=color]{width:32px;border:0;background:transparent}
-dialog{width:min(90vw,440px);background:#101c30;color:white;border:1px solid #386187;border-radius:16px}
+.post{display:block;padding:7px 0;border-bottom:1px solid #293e58;color:inherit;text-decoration:none}
+button,.action,select,input[type=password]{font:inherit;border:1px solid #385172;border-radius:7px;background:#192941;color:inherit;padding:5px;text-decoration:none;text-align:center}
+button:disabled,input:disabled,select:disabled{opacity:.4}
+small{color:#94a5bd;font-size:10px}
+.orb{width:24px;height:24px;border-radius:50%;background:#28364b}
+input[type=range]{width:100%;min-width:0;margin:0;accent-color:#38d9ff}
+input[type=color]{width:30px;border:0;background:transparent}
+dialog{width:min(90vw,440px);max-height:90dvh;overflow:auto;background:#101c30;color:white;border:1px solid #386187;border-radius:16px}
 dialog input,dialog select{width:100%}
 dialog::backdrop{background:#02050bbb}
 .launch{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .talk{width:100%;background:#6545c5}
-.clock{font-size:24px}
-.track-row{display:flex;align-items:center;gap:7px;min-width:0}
-.album{width:40px;height:40px;border-radius:7px;object-fit:cover}
+.clock{font-size:22px}
+.track-row{display:flex;align-items:center;gap:6px;min-width:0}
+.album{width:40px;height:40px;border-radius:6px;object-fit:cover}
 .track-info{min-width:0;flex:1}
 .track-info strong,.track-info small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.progress{height:4px;background:#293e58;border-radius:4px;overflow:hidden}
-.progress div{height:100%;width:0;background:#1ed760}
 .spotify-controls button{flex:1}
 .spotify-connect{background:#176b3c;border-color:#1ed760}
+.spotify input[type=range]{accent-color:#1ed760}
+.active{background:#176b3c;border-color:#1ed760}
+.presets{display:flex;gap:4px;justify-content:space-between}
+.swatch{width:21px;height:21px;border-radius:50%;padding:0}
+.forecast{display:flex;justify-content:space-between;gap:3px}
+.day{text-align:center;font-size:9px}
+.up{color:#51e49a}
+.down{color:#ff737d}
+.volume{display:flex;align-items:center;gap:5px}
 [hidden]{display:none!important}
 @media(orientation:portrait){
 .shell{height:auto;min-height:100dvh}
-.dashboard{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(140px,auto)}
-.auri{grid-row:span 2}
-.portrait{max-height:220px}
-.reddit{grid-column:1/-1;grid-row:auto;height:240px}
+.dashboard{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(150px,auto)}
+.dashboard>.panel{grid-column:auto;grid-row:auto}
+.dashboard>.auri{grid-row:span 2}
+.portrait{max-height:340px}
+.dashboard>.reddit{grid-column:1/-1;height:280px}
 }
 @media(orientation:landscape) and (max-height:420px){
 .panel{padding:5px;gap:3px}
-button,.action{padding:4px}
-.album{width:28px;height:28px}
+button,.action{padding:3px}
+.album{width:30px;height:30px}
 }
 </style>
 </head>
@@ -66,7 +79,7 @@ button,.action{padding:4px}
 <div>
 <span class="clock" id="clock"></span>
 <small id="date"></small>
-<button onclick="notices.showModal()">🔔</button>
+<button onclick="document.getElementById('notices').showModal()">🔔</button>
 <button onclick="full()">⛶</button>
 </div>
 </header>
@@ -80,10 +93,11 @@ button,.action{padding:4px}
 <small>Tap portrait to change</small>
 </section>
 
-<section class="panel">
-<h2 style="color:#1ed760">SPOTIFY
-<button style="float:right;padding:2px 5px" onclick="spotifySettings.showModal()">⚙</button>
-</h2>
+<section class="panel spotify">
+<div class="controls">
+<h2 style="color:#1ed760">SPOTIFY</h2>
+<button onclick="document.getElementById('spotifySettings').showModal()">⚙</button>
+</div>
 <div class="track-row">
 <img id="album" class="album" alt="" hidden>
 <div class="track-info">
@@ -91,76 +105,114 @@ button,.action{padding:4px}
 <small id="artist">Not connected</small>
 </div>
 </div>
-<div class="progress"><div id="songProgress"></div></div>
-<div class="controls spotify-controls">
-<button id="previous" disabled onclick="spotifyCommand('previous')">⏮</button>
-<button id="play" disabled onclick="spotifyCommand(playing?'pause':'play')">▶</button>
-<button id="next" disabled onclick="spotifyCommand('next')">⏭</button>
+<input id="seek" type="range" min="0" max="1000" value="0" disabled onchange="seekSong(this.value)">
+<div class="controls">
+<small id="elapsed">0:00</small>
+<small id="duration">0:00</small>
 </div>
+<div class="controls spotify-controls">
+<button id="shuffle" disabled onclick="spotifyCommand('shuffle?state='+!shuffling)">🔀</button>
+<button id="previous" disabled onclick="spotifyCommand('previous','POST')">⏮</button>
+<button id="play" disabled onclick="spotifyCommand(playing?'pause':'play')">▶</button>
+<button id="next" disabled onclick="spotifyCommand('next','POST')">⏭</button>
+<button id="repeat" disabled onclick="changeRepeat()">🔁</button>
+</div>
+<div class="volume">
+<small>VOL</small>
+<input id="volume" type="range" min="0" max="100" value="50" disabled onchange="spotifyCommand('volume?volume_percent='+this.value)">
+<small id="volumeLabel">--</small>
+</div>
+<select id="spotifyDevices" disabled onchange="transferPlayback(this.value)">
+<option value="">Playback device</option>
+</select>
 <button id="spotifyConnect" class="spotify-connect" onclick="connectSpotify()">Connect Spotify</button>
 <a id="spotifyOpen" class="action" href="https://open.spotify.com/" hidden>Open Spotify</a>
 </section>
 
-<section class="panel">
-<h2 style="color:#facc75">LIFX LIGHTING
-<button onclick="openSettings()">⚙</button>
-</h2>
-<div class="orb" id="orb"></div>
+<section class="panel lifx">
 <div class="controls">
+<h2 style="color:#facc75">LIFX LIGHTING</h2>
+<button onclick="openSettings()">⚙</button>
+</div>
+<div class="controls">
+<div class="orb" id="orb"></div>
 <button id="power" disabled onclick="setLight({power:lightOn?'off':'on'})">OFF</button>
 <input type="color" id="color" value="#65bfff" disabled onchange="setLight({color:this.value})">
+</div>
+<small>BRIGHTNESS</small>
 <input type="range" id="brightness" min="1" max="100" value="100" disabled onchange="setLight({brightness:Number(this.value)/100})">
+<small>COLOR PRESETS</small>
+<div class="presets">
+<button class="swatch" style="background:#ff4444" onclick="preset('#ff4444')"></button>
+<button class="swatch" style="background:#ff9900" onclick="preset('#ff9900')"></button>
+<button class="swatch" style="background:#35ff80" onclick="preset('#35ff80')"></button>
+<button class="swatch" style="background:#357aff" onclick="preset('#357aff')"></button>
+<button class="swatch" style="background:#ad55ff" onclick="preset('#ad55ff')"></button>
+<button class="swatch" style="background:#ff69b4" onclick="preset('#ff69b4')"></button>
+</div>
+<small>WHITE TEMPERATURE</small>
+<div class="controls">
+<button onclick="setLight({color:'kelvin:2500 saturation:0'})">Warm</button>
+<button onclick="setLight({color:'kelvin:4000 saturation:0'})">Neutral</button>
+<button onclick="setLight({color:'kelvin:6500 saturation:0'})">Cool</button>
+</div>
+<div class="controls">
+<button onclick="setLight({power:'on',color:'kelvin:2500 saturation:0',brightness:0.1})">Bedtime</button>
+<button onclick="setLight({power:'on',color:'#ff6600',brightness:0.05})">Relax</button>
 </div>
 <small id="status">Not connected</small>
 <button id="connectButton" onclick="openSettings()">Connect LIFX</button>
 </section>
 
-<section class="panel">
+<section class="panel weather">
 <h2>LOCAL WEATHER</h2>
-<strong id="temp" style="font-size:28px">--°F</strong>
+<div class="controls">
+<strong id="temp" style="font-size:23px">--°F</strong>
 <small id="weather">Loading...</small>
+</div>
+<div class="forecast" id="forecast"></div>
 </section>
 
-<section class="panel">
+<section class="panel crypto">
 <h2>CRYPTO MARKETS</h2>
-<div class="market">BTC <span id="btc">--</span></div>
-<div class="market">ETH <span id="eth">--</span></div>
-<div class="market">SOL <span id="sol">--</span></div>
+<div class="market">BTC <span id="btc">--</span><small id="btcChange"></small></div>
+<div class="market">ETH <span id="eth">--</span><small id="ethChange"></small></div>
+<div class="market">SOL <span id="sol">--</span><small id="solChange"></small></div>
 </section>
 
-<section class="panel">
-<h2>SPORTS CENTER</h2>
-<strong>Dallas Cowboys</strong>
-<small>Scores, news and schedules</small>
-<a class="action" href="https://www.espn.com/nfl/team/_/name/dal">Open sports</a>
-</section>
-
-<section class="panel">
-<h2>QUICK LAUNCH</h2>
+<section class="panel extras">
+<div class="controls">
+<h2>SPORTS</h2>
+<button onclick="document.getElementById('sportsDialog').showModal()">More</button>
+</div>
+<strong id="cowboys">Dallas Cowboys</strong>
+<small id="cowboysStatus">Loading schedule...</small>
 <div class="launch">
 <a class="action" href="https://youtube.com/">YouTube</a>
-<a class="action" href="https://open.spotify.com/">Spotify</a>
 <a class="action" href="https://google.com/">Google</a>
+<a class="action" href="https://open.spotify.com/">Spotify</a>
 <a class="action" href="https://reddit.com/">Reddit</a>
 </div>
 </section>
 
 <section class="panel reddit">
+<div class="controls">
 <h2 style="color:#ff6534">REDDIT // TOP 10</h2>
-<small>Popular posts today</small>
+<button onclick="loadReddit()">↻</button>
+</div>
 <div class="feed" id="feed">Loading...</div>
-<button onclick="loadReddit()">Refresh feed ↻</button>
 </section>
+
 </main>
 </div>
 
 <dialog id="spotifySettings">
 <h2>SPOTIFY SETTINGS</h2>
 <p id="spotifyMessage">Connect your Spotify account.</p>
-<p>Playback controls require Spotify Premium and an active playback device.</p>
+<p>Playback controls require Spotify Premium. Device capabilities may vary.</p>
 <button onclick="connectSpotify()">Connect</button>
 <button onclick="disconnectSpotify()">Disconnect</button>
-<button onclick="spotifySettings.close()">Close</button>
+<button onclick="document.getElementById('spotifySettings').close()">Close</button>
 </dialog>
 
 <dialog id="settings">
@@ -170,24 +222,28 @@ button,.action{padding:4px}
 <p>
 <button id="save" onclick="connect()">Connect</button>
 <button onclick="disconnect()">Disconnect</button>
-<button onclick="settings.close()">Close</button>
+<button onclick="document.getElementById('settings').close()">Close</button>
 </p>
 <small id="message"></small>
 <p><select id="devices" hidden onchange="choose()"></select></p>
+</dialog>
+
+<dialog id="sportsDialog">
+<h2>DALLAS COWBOYS</h2>
+<div id="sportsDetails">Loading...</div>
+<p><a class="action" href="https://www.espn.com/nfl/team/_/name/dal">Open ESPN</a></p>
+<button onclick="document.getElementById('sportsDialog').close()">Close</button>
 </dialog>
 
 <dialog id="notices">
 <h2>NOTIFICATIONS</h2>
 <p id="noticeText">Welcome to Auri's Workshop.</p>
 <button onclick="document.getElementById('noticeText').textContent='No notifications.'">Clear all</button>
-<button onclick="notices.close()">Close</button>
+<button onclick="document.getElementById('notices').close()">Close</button>
 </dialog>
 
 <script>
 const $=id=>document.getElementById(id);
-const settings=$('settings');
-const notices=$('notices');
-const spotifySettings=$('spotifySettings');
 
 function clock(){
 const d=new Date();
@@ -215,25 +271,26 @@ const SPOTIFY_SCOPES='user-read-playback-state user-modify-playback-state user-r
 
 let spotifyAuth=null;
 let playing=false;
+let shuffling=false;
+let repeating='off';
 let spotifyBusy=false;
 let refreshPromise=null;
 let progressMs=0;
 let durationMs=0;
+let activeDevice='';
+let spotifyRetryAt=0;
+let spotifyGeneration=0;
 
 try{
 spotifyAuth=JSON.parse(localStorage.getItem('auri-spotify-auth')||'null');
 }catch(e){}
 
 function randomString(){
-const bytes=crypto.getRandomValues(new Uint8Array(48));
-return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+return Array.from(crypto.getRandomValues(new Uint8Array(48)),b=>b.toString(16).padStart(2,'0')).join('');
 }
 
 function base64url(bytes){
-return btoa(String.fromCharCode(...bytes))
-.replace(/\+/g,'-')
-.replace(/\//g,'_')
-.replace(/=+$/,'');
+return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
 
 async function connectSpotify(){
@@ -285,17 +342,14 @@ try{
 if(params.has('error'))throw Error(params.get('error'));
 const verifier=sessionStorage.getItem('auri-spotify-verifier');
 const state=sessionStorage.getItem('auri-spotify-state');
-if(!verifier||!state||params.get('state')!==state){
-throw Error('Authorization expired. Connect again.');
-}
-const data=await tokenRequest({
+if(!verifier||!state||params.get('state')!==state)throw Error('Authorization expired. Connect again.');
+saveSpotifyAuth(await tokenRequest({
 client_id:SPOTIFY_CLIENT,
 grant_type:'authorization_code',
 code:params.get('code'),
 redirect_uri:SPOTIFY_REDIRECT,
 code_verifier:verifier
-});
-saveSpotifyAuth(data);
+}));
 $('spotifyMessage').textContent='Spotify connected.';
 }catch(e){
 $('artist').textContent=e.message;
@@ -309,17 +363,17 @@ history.replaceState({},'',SPOTIFY_REDIRECT);
 
 async function getSpotifyToken(force=false){
 if(!spotifyAuth)throw Error('Connect Spotify first');
-if(!force&&Date.now()<spotifyAuth.expires_at-60000){
-return spotifyAuth.access_token;
-}
+if(!force&&Date.now()<spotifyAuth.expires_at-60000)return spotifyAuth.access_token;
 if(!spotifyAuth.refresh_token)throw Error('Reconnect Spotify');
 if(!refreshPromise){
+const generation=spotifyGeneration;
 refreshPromise=(async()=>{
 const data=await tokenRequest({
 client_id:SPOTIFY_CLIENT,
 grant_type:'refresh_token',
 refresh_token:spotifyAuth.refresh_token
 });
+if(generation!==spotifyGeneration)throw Error('Disconnected');
 saveSpotifyAuth(data);
 return spotifyAuth.access_token;
 })().finally(()=>refreshPromise=null);
@@ -327,27 +381,37 @@ return spotifyAuth.access_token;
 return refreshPromise;
 }
 
-async function spotifyApi(path,method='GET',retry=true){
+async function spotifyApi(path,method='GET',body=null,retry=true){
+if(Date.now()<spotifyRetryAt)throw Error('Spotify rate limited. Please wait.');
 const access=await getSpotifyToken();
-const r=await fetch('https://api.spotify.com/v1'+path,{
+const options={
 method,
 headers:{Authorization:'Bearer '+access},
 cache:'no-store'
-});
+};
+if(body){
+options.headers['Content-Type']='application/json';
+options.body=JSON.stringify(body);
+}
+const r=await fetch('https://api.spotify.com/v1'+path,options);
 if(r.status===401&&retry){
 await getSpotifyToken(true);
-return spotifyApi(path,method,false);
+return spotifyApi(path,method,body,false);
 }
 if(r.status===204)return null;
-if(r.status===429)throw Error('Spotify rate limited');
-if(r.status===403)throw Error('Playback permission denied or Premium required');
-if(r.status===404)throw Error('Open Spotify and start playing music');
+if(r.status===429){
+spotifyRetryAt=Date.now()+Math.max(1,Number(r.headers.get('Retry-After'))||30)*1000;
+throw Error('Spotify rate limited');
+}
+if(r.status===403)throw Error('Control unavailable or Premium required');
+if(r.status===404)throw Error('No active Spotify device');
 if(!r.ok)throw Error('Spotify HTTP '+r.status);
-return r.json();
+const raw=await r.text();
+return raw?JSON.parse(raw):null;
 }
 
 function enableSpotify(v){
-for(const id of ['previous','play','next'])$(id).disabled=!v;
+for(const id of ['previous','play','next','shuffle','repeat','seek','volume'])$(id).disabled=!v;
 }
 
 function spotifyConnected(v){
@@ -355,64 +419,141 @@ $('spotifyConnect').hidden=v;
 $('spotifyOpen').hidden=!v;
 }
 
+function timeLabel(ms){
+const seconds=Math.floor(ms/1000);
+return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+}
+
+function renderProgress(){
+if(document.activeElement!==$('seek')){
+$('seek').value=durationMs?Math.round(1000*progressMs/durationMs):0;
+}
+$('elapsed').textContent=timeLabel(progressMs);
+$('duration').textContent=timeLabel(durationMs);
+}
+
 async function updateSpotify(){
 if(!spotifyAuth||spotifyBusy)return;
 spotifyBusy=true;
+const generation=spotifyGeneration;
 try{
 const data=await spotifyApi('/me/player');
+if(generation!==spotifyGeneration)return;
 spotifyConnected(true);
 $('spotifyMessage').textContent='Spotify connected.';
 if(!data){
 $('track').textContent='No active playback';
-$('artist').textContent='Open Spotify and play music';
+$('artist').textContent='Choose a device or open Spotify';
 $('album').hidden=true;
 playing=false;
 progressMs=0;
 durationMs=0;
 enableSpotify(false);
+renderProgress();
 return;
 }
 playing=Boolean(data.is_playing);
+shuffling=Boolean(data.shuffle_state);
+repeating=data.repeat_state||'off';
+activeDevice=data.device?.id||'';
 const item=data.item;
 $('track').textContent=item?.name||'Spotify';
 $('artist').textContent=item?.artists?.map(a=>a.name).join(', ')||item?.show?.name||data.device?.name||'Connected';
 const art=item?.album?.images?.[0]?.url||item?.images?.[0]?.url;
-if(art){
-$('album').src=art;
-$('album').hidden=false;
-}else{
-$('album').hidden=true;
-}
+$('album').hidden=!art;
+if(art)$('album').src=art;
 progressMs=data.progress_ms||0;
 durationMs=item?.duration_ms||0;
 $('play').textContent=playing?'Ⅱ':'▶';
-enableSpotify(Boolean(data.device?.is_active&&!data.device?.is_restricted));
+$('shuffle').classList.toggle('active',shuffling);
+$('repeat').classList.toggle('active',repeating!=='off');
+$('repeat').textContent=repeating==='track'?'🔂':'🔁';
+const allowed=Boolean(data.device?.is_active&&!data.device?.is_restricted);
+enableSpotify(allowed);
+const volume=data.device?.volume_percent;
+$('volume').disabled=!allowed||data.device?.supports_volume===false||volume==null;
+if(volume!=null&&document.activeElement!==$('volume'))$('volume').value=volume;
+$('volumeLabel').textContent=volume==null?'--':volume+'%';
+$('seek').disabled=!allowed||!durationMs||Boolean(data.actions?.disallows?.seeking);
+renderProgress();
 }catch(e){
+if(generation===spotifyGeneration){
 $('artist').textContent=e.message;
 $('spotifyMessage').textContent=e.message;
 enableSpotify(false);
-$('spotifyConnect').hidden=false;
+}
 }finally{
 spotifyBusy=false;
 }
 }
 
-async function spotifyCommand(command){
-if(spotifyBusy)return;
-spotifyBusy=true;
-enableSpotify(false);
+async function loadSpotifyDevices(){
+if(!spotifyAuth)return;
+const generation=spotifyGeneration;
 try{
-const method=['previous','next'].includes(command)?'POST':'PUT';
+const data=await spotifyApi('/me/player/devices');
+if(generation!==spotifyGeneration)return;
+const select=$('spotifyDevices');
+select.replaceChildren();
+const placeholder=document.createElement('option');
+placeholder.value='';
+placeholder.textContent='Choose playback device';
+select.append(placeholder);
+for(const device of data?.devices||[]){
+const option=document.createElement('option');
+option.value=device.id||'';
+option.textContent=device.name+(device.is_active?' ✓':'');
+option.disabled=!device.id||device.is_restricted;
+select.append(option);
+if(device.is_active)select.value=device.id;
+}
+select.disabled=select.options.length<2;
+}catch(e){
+$('spotifyMessage').textContent=e.message;
+}
+}
+
+async function spotifyCommand(command,method='PUT'){
+if(spotifyBusy||!spotifyAuth)return;
+spotifyBusy=true;
+try{
 await spotifyApi('/me/player/'+command,method);
 }catch(e){
 $('artist').textContent=e.message;
+$('spotifyMessage').textContent=e.message;
 }finally{
 spotifyBusy=false;
 setTimeout(updateSpotify,700);
 }
 }
 
+function seekSong(value){
+if(durationMs)spotifyCommand('seek?position_ms='+Math.round(durationMs*Number(value)/1000));
+}
+
+function changeRepeat(){
+const nextState=repeating==='off'?'context':repeating==='context'?'track':'off';
+spotifyCommand('repeat?state='+nextState);
+}
+
+async function transferPlayback(id){
+if(!id||spotifyBusy)return;
+spotifyBusy=true;
+try{
+await spotifyApi('/me/player','PUT',{device_ids:[id],play:playing});
+}catch(e){
+$('artist').textContent=e.message;
+}finally{
+spotifyBusy=false;
+setTimeout(async()=>{
+await updateSpotify();
+await loadSpotifyDevices();
+},1000);
+}
+}
+
 function disconnectSpotify(){
+spotifyGeneration++;
 spotifyAuth=null;
 localStorage.removeItem('auri-spotify-auth');
 playing=false;
@@ -422,20 +563,31 @@ $('track').textContent='Music command';
 $('artist').textContent='Not connected';
 $('album').hidden=true;
 $('play').textContent='▶';
+$('volumeLabel').textContent='--';
+$('spotifyDevices').disabled=true;
 $('spotifyMessage').textContent='Disconnected locally.';
 enableSpotify(false);
 spotifyConnected(false);
+renderProgress();
 }
 
 setInterval(()=>{
 if(playing)progressMs=Math.min(durationMs,progressMs+1000);
-$('songProgress').style.width=(durationMs?100*progressMs/durationMs:0)+'%';
+renderProgress();
 },1000);
 
-handleSpotifyCallback().then(updateSpotify);
+handleSpotifyCallback().then(async()=>{
+await updateSpotify();
+await loadSpotifyDevices();
+});
+
 setInterval(()=>{
 if(!document.hidden)updateSpotify();
 },10000);
+
+setInterval(()=>{
+if(!document.hidden)loadSpotifyDevices();
+},30000);
 
 let token='',selected='',lights=[],lightOn=false,busy=false;
 
@@ -459,9 +611,7 @@ return r.json();
 }
 
 function enable(v){
-for(const id of ['power','color','brightness']){
-$(id).disabled=!v;
-}
+for(const id of ['power','color','brightness'])$(id).disabled=!v;
 }
 
 function hsv(h,s){
@@ -481,9 +631,7 @@ return;
 lightOn=l.power==='on';
 $('power').textContent=lightOn?'ON':'OFF';
 $('brightness').value=Math.max(1,Math.round(l.brightness*100));
-if(l.color){
-$('color').value=hsv(l.color.hue,l.color.saturation);
-}
+if(l.color)$('color').value=hsv(l.color.hue,l.color.saturation);
 $('orb').style.background=lightOn?$('color').value:'#28364b';
 $('orb').style.boxShadow=lightOn?'0 0 18px '+$('color').value:'none';
 $('status').textContent=l.label+' · '+(l.connected?'Connected':'Offline');
@@ -493,13 +641,9 @@ enable(l.connected&&!busy);
 
 async function refresh(){
 const data=await api('/lights/all');
-if(!Array.isArray(data)||!data.length){
-throw Error('No lights found');
-}
+if(!Array.isArray(data)||!data.length)throw Error('No lights found');
 lights=data;
-if(!lights.some(l=>l.id===selected)){
-selected=(lights.find(l=>l.connected)||lights[0]).id;
-}
+if(!lights.some(l=>l.id===selected))selected=(lights.find(l=>l.connected)||lights[0]).id;
 const select=$('devices');
 select.replaceChildren();
 for(const l of lights){
@@ -510,24 +654,20 @@ select.append(o);
 }
 select.value=selected;
 select.hidden=false;
-try{
-localStorage.setItem('auri-lifx-device',selected);
-}catch(e){}
+try{localStorage.setItem('auri-lifx-device',selected)}catch(e){}
 render();
 }
 
 function choose(){
 selected=$('devices').value;
-try{
-localStorage.setItem('auri-lifx-device',selected);
-}catch(e){}
+try{localStorage.setItem('auri-lifx-device',selected)}catch(e){}
 render();
 }
 
 function openSettings(){
 $('tokenInput').value='';
 $('message').textContent=token?'Token saved for this device.':'Enter your token.';
-settings.showModal();
+$('settings').showModal();
 }
 
 async function connect(){
@@ -586,20 +726,18 @@ $('orb').style.boxShadow='none';
 }
 
 async function setLight(state){
-if(busy||!selected)return;
+if(busy)return;
+if(!token||!selected){
+openSettings();
+return;
+}
 busy=true;
 enable(false);
 $('status').textContent='Updating light...';
 let error='';
 try{
-const r=await api(
-'/lights/id:'+encodeURIComponent(selected)+'/state',
-'PUT',
-{...state,duration:0.3}
-);
-if(!r.results?.length||r.results.some(x=>x.status!=='ok')){
-throw Error('Light did not confirm command');
-}
+const r=await api('/lights/id:'+encodeURIComponent(selected)+'/state','PUT',{...state,duration:0.3});
+if(!r.results?.length||r.results.some(x=>x.status!=='ok'))throw Error('Light did not confirm command');
 await refresh();
 }catch(e){
 error=e.message;
@@ -608,6 +746,10 @@ busy=false;
 render();
 if(error)$('status').textContent=error;
 }
+}
+
+function preset(color){
+setLight({power:'on',color});
 }
 
 async function poll(){
@@ -625,6 +767,7 @@ busy=false;
 }
 render();
 }
+
 poll();
 setInterval(poll,30000);
 
@@ -634,6 +777,7 @@ function nextPortrait(){
 if(!portraits.length)return;
 pi=(pi+1)%portraits.length;
 $('portrait').src=portraits[pi];
+try{localStorage.setItem('auri-portrait',portraits[pi])}catch(e){}
 }
 
 Promise.all(
@@ -646,26 +790,43 @@ img.src=src;
 }))
 ).then(a=>{
 portraits=a.filter(Boolean);
-pi=Math.floor(Math.random()*portraits.length)-1;
+let saved='';
+try{saved=localStorage.getItem('auri-portrait')||''}catch(e){}
+const found=portraits.indexOf(saved);
+pi=(found>=0?found:Math.floor(Math.random()*portraits.length))-1;
 nextPortrait();
 });
 
+function weatherName(code){
+return code===0?'Clear':
+code<=3?'Cloudy':
+code<=48?'Fog':
+code<=67?'Rain':
+code<=77?'Snow':
+code<=86?'Showers':'Storms';
+}
+
 async function loadWeather(){
 try{
-const r=await fetch(
-'https://api.open-meteo.com/v1/forecast?latitude=30.63&longitude=-87.04&current=temperature_2m,weather_code&temperature_unit=fahrenheit'
-);
+const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=30.63&longitude=-87.04&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=America%2FChicago&forecast_days=5');
 if(!r.ok)throw Error();
-const d=(await r.json()).current;
-$('temp').textContent=Math.round(d.temperature_2m)+'°F';
-$('weather').textContent=(
-d.weather_code===0?'Clear':
-d.weather_code<=3?'Cloudy':
-d.weather_code<=48?'Fog':
-d.weather_code<=67?'Rain':
-d.weather_code<=77?'Snow':
-d.weather_code<=86?'Showers':'Thunderstorms'
-)+' · Milton, FL';
+const d=await r.json();
+$('temp').textContent=Math.round(d.current.temperature_2m)+'°F';
+$('weather').textContent=weatherName(d.current.weather_code)+' · Milton';
+const f=$('forecast');
+f.replaceChildren();
+for(let i=0;i<d.daily.time.length;i++){
+const day=document.createElement('div');
+day.className='day';
+const date=new Date(d.daily.time[i]+'T12:00:00');
+day.textContent=date.toLocaleDateString('en-US',{weekday:'short'});
+const high=document.createElement('strong');
+high.textContent=Math.round(d.daily.temperature_2m_max[i])+'°';
+const low=document.createElement('small');
+low.textContent=Math.round(d.daily.temperature_2m_min[i])+'°';
+day.append(document.createElement('br'),high,document.createElement('br'),low);
+f.append(day);
+}
 }catch(e){
 $('weather').textContent='Weather unavailable';
 }
@@ -673,24 +834,20 @@ $('weather').textContent='Weather unavailable';
 
 async function loadMarkets(){
 try{
-const r=await fetch(
-'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd'
-);
+const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true');
 if(!r.ok)throw Error();
 const d=await r.json();
-for(const [id,key] of [
-['btc','bitcoin'],
-['eth','ethereum'],
-['sol','solana']
-]){
-$(id).textContent=d[key].usd.toLocaleString('en-US',{
-style:'currency',
-currency:'USD'
-});
+for(const [id,key] of [['btc','bitcoin'],['eth','ethereum'],['sol','solana']]){
+$(id).textContent=d[key].usd.toLocaleString('en-US',{style:'currency',currency:'USD'});
+const change=d[key].usd_24h_change;
+const el=$(id+'Change');
+el.textContent=Number.isFinite(change)?(change>=0?'+':'')+change.toFixed(2)+'%':'--';
+el.className=change>=0?'up':'down';
 }
 }catch(e){
 for(const id of ['btc','eth','sol']){
 $(id).textContent='Unavailable';
+$(id+'Change').textContent='';
 }
 }
 }
@@ -698,9 +855,7 @@ $(id).textContent='Unavailable';
 async function loadReddit(){
 const f=$('feed');
 try{
-const r=await fetch(
-'https://www.reddit.com/r/popular/top.json?t=day&limit=10&raw_json=1'
-);
+const r=await fetch('https://www.reddit.com/r/popular/top.json?t=day&limit=10&raw_json=1');
 if(!r.ok)throw Error();
 const d=await r.json();
 f.replaceChildren();
@@ -723,13 +878,57 @@ f.append(a);
 }
 }
 
+function gameText(event){
+const c=event.competitions?.[0];
+if(!c)return event.name||'Game';
+const teams=c.competitors||[];
+const status=c.status?.type;
+const finished=status?.completed;
+const live=status?.state==='in';
+const names=teams.map(t=>t.team?.abbreviation||t.team?.displayName||'Team');
+const scores=teams.map(t=>typeof t.score==='object'?t.score.displayValue:t.score);
+if(finished||live){
+return names.map((n,i)=>n+' '+(scores[i]??'--')).join(' · ');
+}
+return names.join(' vs ')+' · '+new Date(event.date).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+
+async function loadSports(){
+try{
+const r=await fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/dal/schedule');
+if(!r.ok)throw Error();
+const data=await r.json();
+const events=(data.events||[]).sort((a,b)=>new Date(a.date)-new Date(b.date));
+const live=events.find(e=>e.competitions?.[0]?.status?.type?.state==='in');
+const past=events.filter(e=>e.competitions?.[0]?.status?.type?.completed).pop();
+const next=events.find(e=>new Date(e.date)>new Date()&&!e.competitions?.[0]?.status?.type?.completed);
+const current=live||past||next;
+$('cowboys').textContent=current?gameText(current):'Dallas Cowboys';
+$('cowboysStatus').textContent=live?'Live game':next?'Next: '+gameText(next):'Schedule unavailable';
+const details=$('sportsDetails');
+details.replaceChildren();
+for(const [label,event] of [['Live',live],['Last game',past],['Next game',next]]){
+if(!event)continue;
+const p=document.createElement('p');
+p.textContent=label+': '+gameText(event);
+details.append(p);
+}
+if(!details.children.length)details.textContent='No schedule available.';
+}catch(e){
+$('cowboysStatus').textContent='Open ESPN for schedule';
+$('sportsDetails').textContent='Live sports feed unavailable.';
+}
+}
+
 loadWeather();
 loadMarkets();
 loadReddit();
+loadSports();
 
 setInterval(loadWeather,600000);
 setInterval(loadMarkets,120000);
 setInterval(loadReddit,600000);
+setInterval(loadSports,120000);
 
 if('serviceWorker' in navigator){
 navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
