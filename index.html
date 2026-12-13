@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,6 +8,7 @@
 
   <title>Auri's Workshop</title>
 
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -24,7 +24,7 @@
       </div>
     </div>
 
-    <button class="settings-button" aria-label="Settings">⚙</button>
+    <button class="settings-button" aria-label="Settings" disabled>⚙</button>
   </header>
 
   <main class="dashboard">
@@ -38,7 +38,7 @@
       <div class="welcome-content">
         <span class="eyebrow">YOUR WORKSHOP</span>
 
-        <h1>Welcome home.</h1>
+        <h1>Welcome home, Kyle.</h1>
 
         <p>
           Your ideas, conversations and everyday tools,
@@ -51,7 +51,7 @@
           <span class="soundwave">▂▅▇▅▂</span>
         </a>
 
-        <small>One touch to open ChatGPT.</small>
+        <small>Open ChatGPT and select Voice.</small>
       </div>
 
     </section>
@@ -156,6 +156,24 @@
     </footer>
 
   </main>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', async () => {
+        try {
+          await navigator.serviceWorker.register(
+            './service-worker.js',
+            { scope: './' }
+          );
+        } catch (error) {
+          console.error(
+            'Service worker registration failed:',
+            error
+          );
+        }
+      });
+    }
+  </script>
 
 </body>
 </html>
